@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Upload Web App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap'); /* Stylish font */
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden; /* Hide body scrollbar */
+        }
+
+        .main-container {
+            box-sizing: border-box;
+            width: calc(100% - 4px); /* 100% minus 2px on each side */
+            height: calc(100% - 4px); /* 100% minus 2px on top/bottom */
+            border: 2px solid #ccc;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Ensure content inside doesn't overflow main container */
+        }
+
+        .fixed-header {
+            flex-shrink: 0; /* Prevent this section from shrinking */
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="url"],
+        .input-group input[type="file"] {
+            width: calc(100% - 22px); /* Adjust for padding and border */
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .thumbnail-upload-options {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .links-container {
+            flex-grow: 1; /* Allow this section to take remaining space */
+            overflow-y: auto; /* Scroll for links input boxes */
+            padding-right: 10px; /* Space for scrollbar */
+        }
+        
+        .links-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .links-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .links-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .links-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .add-link-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .add-link-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="fixed-header">
+            <h1>Movie Upload Web App</h1>
+            <div class="input-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" name="title" placeholder="Enter movie title">
+            </div>
+            <div class="input-group">
+                <label for="thumbnail">Thumbnail:</label>
+                <div class="thumbnail-upload-options">
+                    <input type="url" id="thumbnail-url" name="thumbnail-url" placeholder="Enter thumbnail URL">
+                    <span>or</span>
+                    <input type="file" id="thumbnail-file" name="thumbnail-file" accept="image/*">
+                </div>
+            </div>
+        </div>
+
+        <div class="links-container" id="linksContainer">
+            <div class="input-group">
+                <label for="link1">Link 1:</label>
+                <input type="url" id="link1" name="link1" placeholder="Enter URL for Link 1">
+            </div>
+            <div class="input-group">
+                <label for="link2">Link 2:</label>
+                <input type="url" id="link2" name="link2" placeholder="Enter URL for Link 2">
+            </div>
+        </div>
+        
+        <button type="button" class="add-link-button" onclick="addLinkField()">Add More Button</button>
+    </div>
+
+    <script>
+        let linkCount = 2; // Start with 2 links already present
+
+        function addLinkField() {
+            linkCount++;
+            const linksContainer = document.getElementById('linksContainer');
+            const newLinkGroup = document.createElement('div');
+            newLinkGroup.classList.add('input-group');
+            newLinkGroup.innerHTML = `
+                <label for="link${linkCount}">Link ${linkCount}:</label>
+                <input type="url" id="link${linkCount}" name="link${linkCount}" placeholder="Enter URL for Link ${linkCount}">
+            `;
+            linksContainer.appendChild(newLinkGroup);
+            // Scroll to the newly added input field
+            linksContainer.scrollTop = linksContainer.scrollHeight;
+        }
+
+        // Initialize Telegram Web App (if running inside Telegram)
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            // Optional: You can send data back to the bot when a button is clicked or form submitted
+            // Example:
+            // document.getElementById('submitButton').addEventListener('click', () => {
+            //     const title = document.getElementById('title').value;
+            //     const thumbnailUrl = document.getElementById('thumbnail-url').value;
+            //     const thumbnailFile = document.getElementById('thumbnail-file').files[0];
+            //     // Collect all links
+            //     const links = {};
+            //     document.querySelectorAll('.links-container input[type="url"]').forEach((input, index) => {
+            //         if (input.value) {
+            //             links[`Button${index + 1}`] = input.value;
+            //         }
+            //     });
+            //
+            //     const dataToSend = {
+            //         Tittle: title,
+            //         Thumbnail: thumbnailUrl, // Or handle file upload separately
+            //         ...links
+            //     };
+            //     Telegram.WebApp.sendData(JSON.stringify(dataToSend));
+            // });
+        }
+    </script>
+</body>
+</html>
